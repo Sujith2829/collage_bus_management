@@ -1,0 +1,71 @@
+{% extends 'transport/base.html' %}
+
+{% block title %}Bus Fleet Management - College Bus Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="text-white fw-bold mb-1"><i class="fa-solid fa-bus text-info me-2"></i> Fleet Management</h2>
+        <p class="text-muted mb-0 small">Manage bus details, seating capacity, assigned routes, and live seat maps</p>
+    </div>
+    {% if is_admin %}
+        <a href="{% url 'bus_create' %}" class="btn btn-gradient-primary rounded-pill px-3">
+            <i class="fa-solid fa-plus me-1"></i> Register New Bus
+        </a>
+    {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+    {% for bus in buses %}
+        <div class="col-md-6 col-lg-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-dark border border-secondary text-info fs-6 px-3 py-2 rounded-pill fw-bold">
+                            <i class="fa-solid fa-bus-simple me-1"></i> {{ bus.registration_number }}
+                        </span>
+                        {% if bus.status == 'Active' %}
+                            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">Active</span>
+                        {% elif bus.status == 'Maintenance' %}
+                            <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25">Maintenance</span>
+                        {% else %}
+                            <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25">Out of Service</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small mb-1"><i class="fa-solid fa-shuttle-van me-2 text-primary"></i> <strong>Type:</strong> {{ bus.bus_type }}</div>
+                        <div class="text-muted small mb-1"><i class="fa-solid fa-route me-2 text-info"></i> <strong>Route:</strong> {{ bus.assigned_route.name|default:"Unassigned" }}</div>
+                        <div class="text-muted small"><i class="fa-solid fa-users me-2 text-warning"></i> <strong>Capacity:</strong> {{ bus.capacity }} Seats</div>
+                    </div>
+
+                    <!-- Occupancy Bar -->
+                    <div class="p-3 bg-dark bg-opacity-50 rounded-3 border border-secondary border-opacity-25 mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-muted">Seat Occupancy:</span>
+                            <span class="text-white fw-bold">{{ bus.allocated_seats_count }} / {{ bus.capacity }}</span>
+                        </div>
+                        <div class="progress bg-secondary bg-opacity-25" style="height: 8px;">
+                            <div class="progress-bar bg-info" style="width: {% widthratio bus.allocated_seats_count bus.capacity 100 %}%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 pt-2 border-top border-secondary border-opacity-25">
+                    <a href="{% url 'bus_seat_map' bus.id %}" class="btn btn-sm btn-outline-info flex-grow-1 rounded-pill">
+                        <i class="fa-solid fa-chair me-1"></i> Seat Map Layout
+                    </a>
+                    {% if is_admin %}
+                        <a href="{% url 'bus_edit' bus.id %}" class="btn btn-sm btn-outline-light rounded-pill px-3"><i class="fa-solid fa-pen"></i></a>
+                        <a href="{% url 'bus_delete' bus.id %}" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="return confirm('Are you sure you want to delete bus {{ bus.registration_number }}?')"><i class="fa-solid fa-trash"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            <i class="fa-solid fa-bus fs-1 d-block mb-2 opacity-50"></i> No buses currently in the fleet.
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

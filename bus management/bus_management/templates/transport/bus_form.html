@@ -1,0 +1,45 @@
+{% extends 'transport/base.html' %}
+
+{% block title %}{{ title }} - College Bus Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-7 col-lg-6">
+        <div class="glass-card p-4 p-md-5">
+            <h3 class="text-white fw-bold mb-3"><i class="fa-solid fa-bus text-info me-2"></i> {{ title }}</h3>
+            <p class="text-muted small mb-4">Configure bus vehicle details and route assignment</p>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Registration Number</label>
+                    {{ form.registration_number }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Seat Capacity</label>
+                    {{ form.capacity }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Bus Category / Type</label>
+                    {{ form.bus_type }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Operational Status</label>
+                    {{ form.status }}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-semibold">Assigned Route</label>
+                    {{ form.assigned_route }}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-gradient-primary flex-grow-1 rounded-pill py-2">
+                        <i class="fa-solid fa-save me-1"></i> Save Bus Record
+                    </button>
+                    <a href="{% url 'bus_list' %}" class="btn btn-outline-light rounded-pill px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'transport/base.html' %}
+{% load static %}
+
+{% block title %}PhonePe UPI Fee Payment - Pass #{{ pass.pass_number }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .phonepe-card {
+        background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+        border: 2px solid #6366f1;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(99, 102, 241, 0.25);
+        overflow: hidden;
+    }
+
+    .phonepe-header {
+        background: linear-gradient(90deg, #5f259f, #3f1d6b);
+        color: white;
+        padding: 16px 24px;
+    }
+
+    .qr-container {
+        background: #0b0f19;
+        border: 2px dashed #6366f1;
+        border-radius: 20px;
+        padding: 20px;
+        display: inline-block;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .qr-img {
+        max-width: 280px;
+        width: 100%;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .bank-badge {
+        background: rgba(99, 102, 241, 0.15);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 12px;
+        padding: 12px 16px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="phonepe-card">
+            <!-- PhonePe Header Bar -->
+            <div class="phonepe-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="bg-white text-purple rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; color: #5f259f;">
+                        <i class="fa-solid fa-qrcode fs-5"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0 text-white">PhonePe UPI Gateway</h5>
+                        <small class="opacity-75 fs-7">MITS Transport Official Collection Account</small>
+                    </div>
+                </div>
+                <span class="badge bg-light text-dark fw-bold rounded-pill px-3">Official Merchant</span>
+            </div>
+
+            <!-- Card Content -->
+            <div class="p-4">
+                <!-- Payment Breakdown -->
+                <div class="p-3 bg-dark bg-opacity-60 rounded-3 border border-secondary border-opacity-25 mb-4">
+                    <div class="d-flex justify-content-between mb-1 small">
+                        <span class="text-muted">Student Name:</span>
+                        <span class="text-white fw-semibold">{{ pass.student.user.get_full_name|default:pass.student.user.username }} ({{ pass.student.college_id }})</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1 small">
+                        <span class="text-muted">Bus Pass Reference:</span>
+                        <span class="text-info fw-bold">{{ pass.pass_number }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1 small">
+                        <span class="text-muted">Route Selected:</span>
+                        <span class="text-white">{{ pass.route.name }}</span>
+                    </div>
+                    <div class="border-top border-secondary border-opacity-25 pt-2 mt-2 d-flex justify-content-between">
+                        <span class="text-white fw-bold">Amount Due:</span>
+                        <span class="text-success fw-extrabold fs-4">₹{{ amount }}</span>
+                    </div>
+                </div>
+
+                <!-- Bank Account Info -->
+                <div class="bank-badge text-center mb-4">
+                    <div class="text-white fw-bold small mb-1">
+                        <i class="fa-solid fa-building-columns text-info me-1"></i> Union Bank Of India - 2763
+                    </div>
+                    <span class="text-success small fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> Primary account for receiving money</span>
+                </div>
+
+                <!-- QR Code Display Area -->
+                <div class="text-center mb-4">
+                    <div class="qr-container mb-3">
+                        <img src="{% static 'images/phonepe_qr.jpg' %}" alt="PhonePe QR Code" class="qr-img">
+                    </div>
+
+                    <div class="text-center">
+                        <div class="p-2 bg-dark rounded border border-secondary border-opacity-25 d-inline-block mb-2">
+                            <span class="text-muted small">UPI ID: </span>
+                            <strong class="text-info font-monospace fs-6">9908293863-5@ybl</strong>
+                        </div>
+                        <small class="text-muted d-block fs-7">Scan QR code using PhonePe, GPay, BHIM or Paytm, then submit your UTR reference below</small>
+                    </div>
+                </div>
+
+                <!-- Submission Form -->
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-semibold">Payment Method Selected</label>
+                        <select name="payment_method" class="form-select bg-dark text-white border-secondary border-opacity-25 py-2">
+                            <option value="UPI" selected>PhonePe UPI QR Code Scan</option>
+                            <option value="Card">Credit / Debit Card</option>
+                            <option value="NetBanking">Internet Banking</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted small fw-semibold">PhonePe 12-Digit UTR / Transaction Reference ID</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-muted border-secondary border-opacity-25"><i class="fa-solid fa-receipt"></i></span>
+                            <input type="text" name="utr_number" class="form-control bg-dark text-white border-secondary border-opacity-25 py-2" placeholder="e.g. 329849201948 or PhonePe UTR Number">
+                        </div>
+                        <small class="text-muted fs-7">Enter the 12-digit UTR from your PhonePe transaction details (Optional - Auto generated if left blank).</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-lg w-100 rounded-pill text-white fw-bold py-2.5 shadow mb-3" style="background: linear-gradient(135deg, #5f259f, #7c3aed);">
+                        <i class="fa-solid fa-check-circle me-2"></i> Confirm & Submit ₹{{ amount }} Payment
+                    </button>
+
+                    <div class="text-center">
+                        <a href="{% url 'student_dashboard' %}" class="text-muted small text-decoration-none">Cancel Payment</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

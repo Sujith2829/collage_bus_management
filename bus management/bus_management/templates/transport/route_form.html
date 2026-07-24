@@ -1,0 +1,57 @@
+{% extends 'transport/base.html' %}
+
+{% block title %}{{ title }} - College Bus Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-7">
+        <div class="glass-card p-4 p-md-5">
+            <h3 class="text-white fw-bold mb-3"><i class="fa-solid fa-route text-info me-2"></i> {{ title }}</h3>
+            <p class="text-muted small mb-4">Set route endpoints, distance, stops list, and semester pass price</p>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Route Title</label>
+                    {{ form.name }}
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Source / Starting Point</label>
+                        {{ form.source }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Destination</label>
+                        {{ form.destination }}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Boarding Bus Stops (Comma Separated)</label>
+                    {{ form.stops }}
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-semibold">Distance (KM)</label>
+                        {{ form.distance }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-semibold">Shift Timings</label>
+                        {{ form.timing }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-semibold">Pass Fee Amount (₹)</label>
+                        {{ form.fare_amount }}
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-gradient-primary flex-grow-1 rounded-pill py-2">
+                        <i class="fa-solid fa-save me-1"></i> Save Route
+                    </button>
+                    <a href="{% url 'route_list' %}" class="btn btn-outline-light rounded-pill px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

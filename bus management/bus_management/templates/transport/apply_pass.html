@@ -1,0 +1,108 @@
+{% extends 'transport/base.html' %}
+
+{% block title %}Apply Bus Pass - MITS College Bus Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-lg-8 col-xl-7">
+        <div class="glass-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 rounded-circle mb-3" style="width: 64px; height: 64px;">
+                    <i class="fa-solid fa-ticket text-info fs-3"></i>
+                </div>
+                <h3 class="text-white fw-bold">Student Bus Pass Application</h3>
+                <p class="text-muted small">Verify your student roll details and select your campus bus route</p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <h5 class="text-info border-bottom border-secondary border-opacity-25 pb-2 mb-3"><i class="fa-solid fa-id-card me-2"></i> Student Identification</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Student Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-muted border-secondary border-opacity-25"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" name="student_name" class="form-control bg-dark text-white border-secondary border-opacity-25" value="{{ student.user.get_full_name|default:student.user.username }}" placeholder="Enter Student Name" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">College Roll / ID Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-muted border-secondary border-opacity-25"><i class="fa-solid fa-hashtag"></i></span>
+                            <input type="text" name="college_id" class="form-control bg-dark text-white border-secondary border-opacity-25" value="{{ student.college_id }}" placeholder="e.g. STU-2026-001" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Department</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-muted border-secondary border-opacity-25"><i class="fa-solid fa-graduation-cap"></i></span>
+                            <input type="text" name="department" class="form-control bg-dark text-white border-secondary border-opacity-25" value="{{ student.department }}" placeholder="e.g. Computer Science Engineering" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Boarding Bus Stop</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-muted border-secondary border-opacity-25"><i class="fa-solid fa-location-dot text-danger"></i></span>
+                            <input type="text" name="boarding_point" class="form-control bg-dark text-white border-secondary border-opacity-25" value="{{ student.boarding_point }}" placeholder="Primary Pickup Stop" required>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="text-info border-bottom border-secondary border-opacity-25 pb-2 mb-3"><i class="fa-solid fa-bus me-2"></i> Transportation Route Selection</h5>
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-semibold">Choose Preferred Bus Route</label>
+                    <select name="route" id="routeSelect" class="form-select bg-dark text-white border-secondary border-opacity-25 py-2.5" onchange="updateRoutePreview()" required>
+                        <option value="" disabled selected>-- Select Transportation Route --</option>
+                        {% for r in routes %}
+                            <option value="{{ r.id }}" data-source="{{ r.source }}" data-dest="{{ r.destination }}" data-fare="{{ r.fare_amount }}" data-timing="{{ r.timing }}">
+                                {{ r.name }} (₹{{ r.fare_amount }} / Semester)
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div id="routeDetailsBox" class="p-3 rounded-3 bg-primary bg-opacity-10 border border-info border-opacity-25 mb-4 d-none">
+                    <h6 class="text-info fw-bold mb-2"><i class="fa-solid fa-circle-info me-1"></i> Route Details Summary</h6>
+                    <div class="d-flex justify-content-between small text-white mb-1">
+                        <span>Route Endpoints:</span>
+                        <strong id="previewEndpoints">-</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small text-white mb-1">
+                        <span>Shift Timing:</span>
+                        <span id="previewTiming" class="text-warning">-</span>
+                    </div>
+                    <div class="d-flex justify-content-between small text-white">
+                        <span>Semester Fee Amount:</span>
+                        <strong id="previewFare" class="text-success fs-6">-</strong>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-gradient-primary w-100 py-2.5 rounded-pill mb-3 fs-6">
+                    <i class="fa-solid fa-paper-plane me-2"></i> Submit Bus Pass Application
+                </button>
+                <div class="text-center">
+                    <a href="{% url 'student_dashboard' %}" class="text-muted small text-decoration-none">Back to Dashboard</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateRoutePreview() {
+        const sel = document.getElementById('routeSelect');
+        const opt = sel.options[sel.selectedIndex];
+        const box = document.getElementById('routeDetailsBox');
+        if (opt && opt.value) {
+            box.classList.remove('d-none');
+            document.getElementById('previewEndpoints').innerText = opt.getAttribute('data-source') + ' -> ' + opt.getAttribute('data-dest');
+            document.getElementById('previewTiming').innerText = opt.getAttribute('data-timing');
+            document.getElementById('previewFare').innerText = '₹' + opt.getAttribute('data-fare');
+        }
+    }
+</script>
+{% endblock %}

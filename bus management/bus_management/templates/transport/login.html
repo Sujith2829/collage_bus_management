@@ -1,0 +1,95 @@
+{% extends 'transport/base.html' %}
+{% load static %}
+
+{% block title %}Login - MITS College Bus Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-image: linear-gradient(rgba(11, 15, 25, 0.4), rgba(11, 15, 25, 0.5)), url("{% static 'images/mits_bus_bg.jpg' %}") !important;
+        background-size: cover !important;
+        background-position: center center !important;
+        background-repeat: no-repeat !important;
+        background-attachment: fixed !important;
+    }
+
+    .login-glass-card {
+        background: rgba(15, 23, 42, 0.85) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.2) !important;
+        border-radius: 24px !important;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-5">
+    <div class="col-md-7 col-lg-5 col-xl-4">
+        <div class="login-glass-card p-4 p-md-5">
+            <!-- College Header -->
+            <div class="text-center mb-4">
+
+                <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-15 rounded-circle mb-2" style="width: 60px; height: 60px;">
+                    <i class="fa-solid fa-bus-simple text-info fs-3"></i>
+                </div>
+                <h3 class="text-white fw-extrabold mb-1">MITS Transport</h3>
+                <p class="text-muted small mb-0">Official College Fleet & Pass Portal</p>
+            </div>
+
+            <!-- Login Form -->
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Username / User ID</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary border-opacity-25 text-muted"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" name="username" id="username" class="form-control bg-dark text-white border-secondary border-opacity-25" placeholder="Enter username" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-semibold">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary border-opacity-25 text-muted"><i class="fa-solid fa-key"></i></span>
+                        <input type="password" name="password" id="password" class="form-control bg-dark text-white border-secondary border-opacity-25" placeholder="Enter password" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-gradient-primary w-100 py-2.5 rounded-pill mb-3 fs-6">
+                    <i class="fa-solid fa-right-to-bracket me-2"></i> Log In
+                </button>
+            </form>
+
+            <!-- Quick Demo Credentials Box & Admin Link -->
+            <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25 mb-3 text-center">
+                <span class="d-block text-info small fw-bold mb-2"><i class="fa-solid fa-bolt me-1"></i> Quick Demo Logins & Admin:</span>
+                <div class="d-flex justify-content-center gap-2 mb-2">
+                    <button class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="fillCredentials('admin', 'admin123')">
+                        <i class="fa-solid fa-user-shield me-1"></i> Admin
+                    </button>
+                    <button class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="fillCredentials('student', 'student123')">
+                        <i class="fa-solid fa-graduation-cap me-1"></i> Student
+                    </button>
+                </div>
+                <a href="/admin/transport/buspass/" class="btn btn-sm btn-warning bg-opacity-25 text-dark border border-warning rounded-pill px-3 w-100 fw-bold" target="_blank">
+                    <i class="fa-solid fa-id-card me-1"></i> Django Admin Bus Passes Panel
+                </a>
+            </div>
+
+            <div class="text-center pt-2 border-top border-secondary border-opacity-25">
+                <span class="text-muted small">New student user?</span>
+                <a href="{% url 'signup' %}" class="text-info small fw-semibold ms-1 text-decoration-none">Register here</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function fillCredentials(u, p) {
+        document.getElementById('username').value = u;
+        document.getElementById('password').value = p;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'transport/base.html' %}
+
+{% block title %}Payment Receipt - {{ pass.pass_number }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        body * { visibility: hidden; }
+        #printableReceipt, #printableReceipt * { visibility: visible; }
+        #printableReceipt { position: absolute; left: 0; top: 0; width: 100%; }
+        .no-print { display: none !important; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="text-center mb-4 no-print">
+        <button onclick="window.print()" class="btn btn-gradient-primary rounded-pill px-4 me-2">
+            <i class="fa-solid fa-print me-2"></i> Print Receipt
+        </button>
+        <a href="{% url 'student_dashboard' %}" class="btn btn-outline-light rounded-pill px-3">Back to Dashboard</a>
+    </div>
+
+    <div id="printableReceipt" class="glass-card p-4 p-md-5 max-w-600 mx-auto" style="max-width: 650px;">
+        <div class="d-flex justify-content-between align-items-center border-bottom border-secondary border-opacity-25 pb-3 mb-4">
+            <div>
+                <h4 class="fw-bold text-white mb-0"><i class="fa-solid fa-bus text-info me-2"></i> MITS Transport Bureau</h4>
+                <small class="text-muted">Official Fee Payment Voucher</small>
+            </div>
+            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 fs-6 px-3 py-2 rounded-pill">
+                <i class="fa-solid fa-check-circle me-1"></i> PAID
+            </span>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <span class="text-muted small d-block">Transaction ID</span>
+                <strong class="text-info">{{ payment.transaction_id }}</strong>
+            </div>
+            <div class="col-6 text-end">
+                <span class="text-muted small d-block">Payment Date</span>
+                <strong class="text-white">{{ payment.payment_date|date:"F d, Y H:i" }}</strong>
+            </div>
+            <div class="col-6">
+                <span class="text-muted small d-block">Student Name</span>
+                <strong class="text-white">{{ pass.student.user.get_full_name|default:pass.student.user.username }}</strong>
+            </div>
+            <div class="col-6 text-end">
+                <span class="text-muted small d-block">College ID</span>
+                <strong class="text-white">{{ pass.student.college_id }}</strong>
+            </div>
+        </div>
+
+        <div class="p-3 bg-dark bg-opacity-50 rounded-3 border border-secondary border-opacity-25 mb-4">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Bus Pass Reference:</span>
+                <span class="text-white fw-bold">{{ pass.pass_number }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Route:</span>
+                <span class="text-white">{{ pass.route.name }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Payment Method:</span>
+                <span class="text-warning">{{ payment.payment_method }}</span>
+            </div>
+            <div class="border-top border-secondary border-opacity-25 pt-2 d-flex justify-content-between fs-5">
+                <span class="text-white fw-bold">Amount Paid:</span>
+                <span class="text-success fw-bold">₹{{ payment.amount }}</span>
+            </div>
+        </div>
+
+        <div class="text-center text-muted small">
+            <p class="mb-0">This is a system generated electronic receipt for college bus pass fee collection.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

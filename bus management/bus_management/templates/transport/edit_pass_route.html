@@ -1,0 +1,91 @@
+{% extends 'transport/base.html' %}
+
+{% block title %}Edit Route & Allocation - Pass #{{ pass.pass_number }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-7 col-lg-6">
+        <div class="glass-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 rounded-circle mb-3" style="width: 64px; height: 64px;">
+                    <i class="fa-solid fa-route text-info fs-3"></i>
+                </div>
+                <h3 class="text-white fw-bold">Change Route & Allocation</h3>
+                <p class="text-muted small">Update route choice or assign custom bus & seat for Pass <strong>#{{ pass.pass_number }}</strong></p>
+            </div>
+
+            <div class="p-3 bg-dark bg-opacity-50 rounded-3 border border-secondary border-opacity-25 mb-4">
+                <div class="row g-2 small">
+                    <div class="col-6">
+                        <span class="text-muted">Student Name:</span>
+                        <div class="text-white fw-semibold">{{ pass.student.user.get_full_name|default:pass.student.user.username }}</div>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">College ID:</span>
+                        <div class="text-info fw-semibold">{{ pass.student.college_id }}</div>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">Current Route:</span>
+                        <div class="text-warning fw-semibold">{{ pass.route.name }}</div>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">Current Seat:</span>
+                        <div class="text-emerald fw-bold" style="color: #34d399;">
+                            {% if current_seat %}
+                                Bus {{ current_seat.bus.registration_number }} - Seat {{ current_seat.seat_number }}
+                            {% else %}
+                                Unassigned
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-semibold">Select New Bus Route</label>
+                    <select name="route" class="form-select bg-dark text-white border-secondary border-opacity-25 py-2.5" required>
+                        {% for r in routes %}
+                            <option value="{{ r.id }}" {% if r.id == pass.route.id %}selected{% endif %}>
+                                {{ r.name }} ({{ r.source }} &rarr; {{ r.destination }}) - ₹{{ r.fare_amount }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {% if is_staff %}
+                    <div class="p-3 bg-primary bg-opacity-10 border border-info border-opacity-25 rounded-3 mb-4">
+                        <h6 class="text-info fw-bold mb-3"><i class="fa-solid fa-user-shield me-1"></i> Admin Bus & Seat Override</h6>
+                        
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-semibold">Assign Specific Fleet Bus</label>
+                            <select name="bus" class="form-select bg-dark text-white border-secondary border-opacity-25">
+                                <option value="">-- Auto Assign Bus --</option>
+                                {% for b in buses %}
+                                    <option value="{{ b.id }}" {% if pass.bus and b.id == pass.bus.id %}selected{% endif %}>
+                                        {{ b.registration_number }} ({{ b.bus_type }} - Route: {{ b.assigned_route.name|default:"None" }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label text-muted small fw-semibold">Assign Custom Seat Number</label>
+                            <input type="number" name="seat_number" class="form-control bg-dark text-white border-secondary border-opacity-25" 
+                                   placeholder="e.g. 5" value="{% if current_seat %}{{ current_seat.seat_number }}{% endif %}" min="1" max="60">
+                        </div>
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="btn btn-gradient-primary w-100 py-2.5 rounded-pill mb-3">
+                    <i class="fa-solid fa-check me-2"></i> Save New Route & Allocation
+                </button>
+                <div class="text-center">
+                    <a href="{% if is_staff %}{% url 'dashboard' %}{% else %}{% url 'student_dashboard' %}{% endif %}" class="text-muted small text-decoration-none">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

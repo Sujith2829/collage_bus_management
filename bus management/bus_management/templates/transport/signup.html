@@ -1,0 +1,91 @@
+{% extends 'transport/base.html' %}
+
+{% block title %}Student Registration - College Bus Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-lg-8">
+        <div class="glass-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 rounded-circle mb-3" style="width: 64px; height: 64px;">
+                    <i class="fa-solid fa-id-card-clip text-info fs-3"></i>
+                </div>
+                <h3 class="text-white fw-bold">Student Bus Pass Registration</h3>
+                <p class="text-muted small">Register your student account to apply for transport passes and seat allocations</p>
+            </div>
+
+            <form method="POST" action="{% url 'signup' %}">
+                {% csrf_token %}
+                
+                <h5 class="text-info border-bottom border-secondary border-opacity-25 pb-2 mb-3"><i class="fa-solid fa-user me-2"></i> Account Credentials</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Username</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Email Address</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Password</label>
+                        {{ form.password }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Confirm Password</label>
+                        {{ form.confirm_password }}
+                        {% if form.confirm_password.errors %}<div class="text-danger small">{{ form.confirm_password.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <h5 class="text-info border-bottom border-secondary border-opacity-25 pb-2 mb-3"><i class="fa-solid fa-graduation-cap me-2"></i> College & Boarding Details</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">College Roll / ID Number</label>
+                        {{ form.college_id }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Department</label>
+                        {{ form.department }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Year of Study</label>
+                        {{ form.year_of_study }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Phone Number</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Boarding Bus Stop</label>
+                        {{ form.boarding_point }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-semibold">Emergency Guardian Contact</label>
+                        {{ form.emergency_contact }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-gradient-primary w-100 py-2.5 rounded-pill mb-3">
+                    <i class="fa-solid fa-user-plus me-2"></i> Create Student Account
+                </button>
+            </form>
+
+            <div class="text-center pt-2 border-top border-secondary border-opacity-25">
+                <span class="text-muted small">Already registered?</span>
+                <a href="{% url 'login' %}" class="text-info small fw-semibold ms-1 text-decoration-none">Sign In Here</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

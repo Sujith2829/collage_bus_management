@@ -1,0 +1,67 @@
+{% extends 'transport/base.html' %}
+
+{% block title %}Driver Directory - College Bus Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="text-white fw-bold mb-1"><i class="fa-solid fa-id-card text-info me-2"></i> Driver Directory</h2>
+        <p class="text-muted mb-0 small">Manage bus drivers, driving licenses, contact numbers, and bus assignments</p>
+    </div>
+    {% if is_admin %}
+        <a href="{% url 'driver_create' %}" class="btn btn-gradient-primary rounded-pill px-3">
+            <i class="fa-solid fa-plus me-1"></i> Register Driver
+        </a>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    {% for driver in drivers %}
+        <div class="col-md-6 col-lg-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-3 bg-info bg-opacity-10 rounded-circle text-info fs-3">
+                            <i class="fa-solid fa-user-gear"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold text-white mb-0">{{ driver.name }}</h5>
+                            <small class="text-muted"><i class="fa-solid fa-phone me-1 text-success"></i> {{ driver.phone }}</small>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-dark bg-opacity-50 rounded-3 border border-secondary border-opacity-25 mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-muted">License Number:</span>
+                            <span class="text-white fw-semibold">{{ driver.license_number }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-muted">Experience:</span>
+                            <span class="text-warning fw-semibold">{{ driver.experience_years }} Years</span>
+                        </div>
+                        <div class="d-flex justify-content-between small">
+                            <span class="text-muted">Assigned Bus:</span>
+                            {% if driver.assigned_bus %}
+                                <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25">{{ driver.assigned_bus.registration_number }}</span>
+                            {% else %}
+                                <span class="text-muted small">Unassigned</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if is_admin %}
+                    <div class="d-flex gap-2 border-top border-secondary border-opacity-25 pt-2">
+                        <a href="{% url 'driver_edit' driver.id %}" class="btn btn-sm btn-outline-light flex-grow-1 rounded-pill"><i class="fa-solid fa-pen me-1"></i> Edit Profile</a>
+                        <a href="{% url 'driver_delete' driver.id %}" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="return confirm('Delete driver {{ driver.name }}?')"><i class="fa-solid fa-trash"></i></a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            No drivers currently registered in the database.
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

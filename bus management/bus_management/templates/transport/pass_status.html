@@ -1,0 +1,31 @@
+{% extends 'transport/base.html' %}
+{% block content %}
+<h2>My Bus Passes</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Route</th>
+            <th>Status</th>
+            <th>Issued</th>
+            <th>Expires</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for pass in passes %}
+            <tr>
+                <td>{{ pass.route.source }} - {{ pass.route.destination }}</td>
+                <td>{{ pass.status }}</td>
+                <td>{{ pass.issue_date }}</td>
+                <td>{{ pass.expire_date }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="4">No bus passes found.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% if user.is_authenticated %}
+    <a href="{% url 'apply_pass' %}" class="btn btn-primary">Apply for Pass</a>
+{% endif %}
+{% endblock %}

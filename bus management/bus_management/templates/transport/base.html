@@ -1,0 +1,229 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}College Bus Management System{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(255, 255, 255, 0.12);
+            --accent-blue: #38bdf8;
+            --accent-purple: #818cf8;
+            --accent-emerald: #34d399;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            background-image: 
+                linear-gradient(rgba(11, 15, 25, 0.45), rgba(11, 15, 25, 0.65)),
+                url("{% static 'images/mits_bus_bg.jpg' %}");
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-link {
+            color: #cbd5e1 !important;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent-blue) !important;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-gradient-primary {
+            background: linear-gradient(135deg, #0284c7, #4f46e5);
+            border: none;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-gradient-primary:hover {
+            background: linear-gradient(135deg, #0369a1, #4338ca);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .btn-gradient-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+
+        .badge-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table-dark-custom {
+            background: transparent;
+            color: #e2e8f0;
+        }
+
+        .table-dark-custom th {
+            background: rgba(15, 23, 42, 0.6);
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .table-dark-custom td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            vertical-align: middle;
+        }
+
+        footer {
+            margin-top: auto;
+            border-top: 1px solid var(--card-border);
+            background: rgba(15, 23, 42, 0.9);
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Navigation Header -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+                <i class="fa-solid fa-bus-simple fs-4 text-info"></i>
+                <span>MITS Transport</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto ms-lg-4 mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}"><i class="fa-solid fa-house me-1"></i> Home</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        {% if user.is_staff or user.is_superuser %}
+                            <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}"><i class="fa-solid fa-chart-line me-1"></i> Admin Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'route_list' %}"><i class="fa-solid fa-route me-1"></i> Routes</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'bus_list' %}"><i class="fa-solid fa-bus me-1"></i> Buses</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'driver_list' %}"><i class="fa-solid fa-id-card me-1"></i> Drivers</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'student_list' %}"><i class="fa-solid fa-user-graduate me-1"></i> Students</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'reports' %}"><i class="fa-solid fa-file-invoice-dollar me-1"></i> Reports</a></li>
+                        {% else %}
+                            <li class="nav-item"><a class="nav-link" href="{% url 'student_dashboard' %}"><i class="fa-solid fa-user-circle me-1"></i> My Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'apply_pass' %}"><i class="fa-solid fa-ticket me-1"></i> Apply Bus Pass</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{% url 'route_list' %}"><i class="fa-solid fa-map-location-dot me-1"></i> View Routes</a></li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+
+                <div class="d-flex align-items-center gap-3">
+                    {% if user.is_authenticated %}
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light btn-sm dropdown-toggle rounded-pill px-3" type="button" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-user-check me-1 text-info"></i> {{ user.first_name|default:user.username }}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+                                {% if user.is_staff %}
+                                    <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="fa-solid fa-gauge me-2"></i> Admin Panel</a></li>
+                                {% else %}
+                                    <li><a class="dropdown-item" href="{% url 'student_dashboard' %}"><i class="fa-solid fa-address-card me-2"></i> Pass Status</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-info btn-sm rounded-pill px-3"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>
+                        <a href="{% url 'signup' %}" class="btn btn-gradient-primary btn-sm rounded-pill px-3"><i class="fa-solid fa-user-plus me-1"></i> Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Message Banners -->
+    <div class="container mt-3">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show border-0 shadow-lg text-white" style="background: rgba(30, 41, 59, 0.95); border-left: 4px solid #38bdf8 !important;" role="alert">
+                    <i class="fa-solid fa-circle-info me-2 text-info"></i> {{ message }}
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="container my-4 flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-3 text-center text-muted fs-7">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                <span>&copy; 2026 College Bus Management System | Automated Transport Infrastructure</span>
+                <span class="badge bg-secondary rounded-pill">System Status: Real-Time Active</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
